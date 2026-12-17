@@ -1,0 +1,27 @@
+test_detection (test_app.Smoke.test_detection) ... /opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator StandardScaler from version 1.6.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator DecisionTreeClassifier from version 1.6.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator RandomForestClassifier from version 1.6.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator Pipeline from version 1.6.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+ok
+test_health (test_app.Smoke.test_health) ... ok
+test_home (test_app.Smoke.test_home) ... ok
+test_images (test_app.Smoke.test_images) ... ok
+test_invalid (test_app.Smoke.test_invalid) ... ok
+test_metrics (test_app.Smoke.test_metrics) ... ok
+test_missing (test_app.Smoke.test_missing) ... ok
+test_no_fake_real_ais (test_app.Smoke.test_no_fake_real_ais) ... ok
+test_preview (test_app.Smoke.test_preview) ... ok
+test_segment (test_app.Smoke.test_segment) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.277s
+
+OK

@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OceanGuard AI</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0a1422;
+  --panel:#111f30;
+  --line:#26394d;
+  --muted:#91a8be;
+  --accent:#44d5bf;
+  font-family:Inter,Segoe UI,system-ui,sans-serif;
+  color:#e4edf6;
+  background:var(--bg);
+}
+*{box-sizing:border-box}
+body{margin:0}
+header{position:sticky;top:0;z-index:5;background:#0c1929;border-bottom:1px solid var(--line);padding:18px 28px 18px 250px;min-height:80px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:25px;letter-spacing:-.8px}
+header small{color:var(--muted)}
+#health{color:var(--accent);border:1px solid #28554f;padding:8px 12px;border-radius:30px;background:#102b2d}
+.sidebar{position:fixed;inset:0 auto 0 0;width:220px;background:#0c1929;border-right:1px solid var(--line);padding:26px 16px;z-index:6;display:flex;flex-direction:column;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;margin:0 0 30px}
+.brand svg{width:35px;height:35px}
+.navlabel{font-size:10px;letter-spacing:2px;color:var(--muted);padding:0 10px}
+.sidebar a{display:flex;gap:12px;align-items:center;text-decoration:none;padding:12px;color:#a9bfd3;border-radius:8px;font-size:14px}
+.sidebar a:hover,.sidebar a.active{background:#183344;color:var(--accent)}
+.sidebar footer{margin-top:auto;border-top:1px solid var(--line);padding:15px 8px;color:var(--muted);font-size:12px}
+main{margin-left:220px;max-width:1800px;padding:24px 28px}
+.intro{margin-bottom:20px}
+.eyebrow{color:var(--accent);font-size:11px;letter-spacing:2px;font-weight:700}
+.intro h2{font-size:29px;margin:8px 0;letter-spacing:-.8px}
+.intro p{margin:0;color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 8px 24px #0002;scroll-margin-top:105px}
+h2{font-size:17px;letter-spacing:.1px;margin:0 0 18px}
+p,small{line-height:1.5}
+small,.muted{color:var(--muted)}
+label{display:block;color:#b7c9dc;font-size:12px;font-weight:600;margin:10px 0 4px}
+button,select,input{font:inherit}
+select,input[type=file],input[type=text],input[type=number]{width:100%;background:#0b1827;border:1px solid #30465b;color:#e4edf6;padding:10px 11px;border-radius:8px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button{border:0;background:#44d5bf;color:#072721;font-weight:650;padding:11px 15px;border-radius:8px;cursor:pointer;transition:background .15s}
+button:hover:not(:disabled){background:#7ce5d5}
+button:disabled{opacity:.5;cursor:wait}
+button.secondary{background:#1d3044;border:1px solid #30465b;color:#d1e2f1}
+button.secondary:hover:not(:disabled){background:#2a435c}
+button.danger{background:#4b1d24;border:1px solid #7d303c;color:#ffd0d4}
+button.danger:hover:not(:disabled){background:#682730}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+.notice{background:#302a20;color:#e4c78e;border:1px solid #51452e;font-size:12px;padding:12px 14px;border-radius:8px}
+.imagewrap{position:relative;border:1px solid #334b62;background:#050d16;line-height:0;overflow:hidden;border-radius:8px}
+.imagewrap img{width:100%;display:block;cursor:crosshair}
+.cross{position:absolute;width:18px;height:18px;border:2px solid #ffbf47;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.score{font-size:64px;line-height:1.1;font-weight:700;color:var(--accent);letter-spacing:-3px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:#0b1827;border:1px solid #26394d;padding:12px;border-radius:8px;overflow-wrap:anywhere}
+.tile b{display:block;font-size:15px;margin-top:6px}
+.tile small{font-size:11px}
+#status{color:#a9bfd3;font-size:13px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:12px 7px;text-align:left}
+th{font-size:10px;text-transform:uppercase;color:var(--muted);letter-spacing:.6px}
+td{font-variant-numeric:tabular-nums}
+tr:hover td{background:#172a3d}
+canvas{width:100%;height:auto;background:#0b1827;border:1px solid #26394d;border-radius:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:var(--accent)}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;color:#b7c9dc;font-size:13px}
+#error{color:#ff9a91;min-height:20px}
+.uploadbox{border:1px dashed #3d657a;padding:12px;border-radius:10px;background:#0c1b2a;margin-top:12px}
+.uploadbox.drag{border-color:var(--accent);background:#153b3a}
+.uploadbox label{margin:0 0 8px}
+.sectiontag{font-size:10px;color:var(--accent);letter-spacing:1.6px;margin-bottom:8px;display:block}
+.meter{height:7px;background:#273b4d;border-radius:9px;overflow:hidden;margin:12px 0}
+.meter i{display:block;width:0;height:100%;background:var(--accent);transition:width .3s}
+.sectionline{border-top:1px solid var(--line);padding-top:20px;margin-top:22px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scanstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin:16px 0}
+.scanimages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.scanimages figure{margin:0;background:#0b1827;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.scanimages img{display:block;width:100%;height:auto}
+.scanimages figcaption{padding:10px 14px;font-size:13px;color:#c8d9e8}
+.scanstats .tile b{font-size:24px;color:var(--accent)}
+.benchrow{display:grid;grid-template-columns:140px 1fr 70px;align-items:center;gap:12px;margin:12px 0;font-size:13px}
+.benchtrack{background:#23374b;height:12px;border-radius:8px;overflow:hidden}
+.benchtrack i{display:block;height:100%;background:#44d5bf;border-radius:8px}
+[hidden]{display:none!important}
+@media(max-width:1150px){
+  .sidebar{width:180px}
+  header{padding-left:205px}
+  main{margin-left:180px;padding:20px}
+  .layout{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  .sidebar{position:static;width:auto;flex-direction:row;flex-wrap:wrap;padding:12px;gap:4px}
+  .brand{width:100%;margin:0}
+  .sidebar footer,.navlabel{display:none}
+  .sidebar a{padding:7px;font-size:12px}
+  header{position:static;padding:16px}
+  main{margin:0;padding:12px}
+  .panel{padding:15px}
+  .intro h2{font-size:24px}
+  .scanimages,.row2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" fill="none" stroke="#44d5bf" stroke-width="2">
+      <circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="10"/>
+      <path d="M20 3v34M3 20h34M20 20L32 8"/><circle cx="28" cy="12" r="3" fill="#44d5bf"/>
+    </svg>OceanGuard
+  </div>
+  <span class="navlabel">WORKSPACE</span>
+  <a class="active" href="#dashboard">◉ &nbsp; Overview</a>
+  <a href="#satellite">▧ &nbsp; Satellite analysis</a>
+  <a href="#tracking">⌖ &nbsp; Vessel tracking</a>
+  <a href="#incidentRegister">▤ &nbsp; Incident register</a>
+  <a href="#exports">⇩ &nbsp; Incident reports</a>
+  <a href="#scenevalidation">◫ &nbsp; Scene comparison</a>
+  <footer>MARITIME INTELLIGENCE<br>Research prototype · v3.1</footer>
+</aside>
+
+<header>
+  <div><h1>OceanGuard AI</h1><small>Detect. Trace. Protect.</small></div>
+  <small id="health">Connecting…</small>
+</header>
+
+<main id="dashboard">
+  <div class="intro">
+    <span class="eyebrow">MARITIME SURVEILLANCE / WORKSPACE</span>
+    <h2>Satellite intelligence dashboard</h2>
+    <p>Analyze radar imagery, inspect potential spills and review vessel candidates.</p>
+  </div>
+
+  <p class="notice">Research prototype. Model predictions are not confirmed spills. Vessel ranking is a heuristic, not evidence of liability. Simulated data is explicitly labelled.</p>
+
+  <div class="layout">
+    <div>
+      <section class="panel" id="satellite">
+        <span class="sectiontag">01 / IMAGERY</span>
+        <h2>Satellite scene</h2>
+        <label for="scene">SAR backscatter image (dB)</label>
+        <div class="actions" style="margin:4px 0 8px">
+          <select id="scene" style="flex:1"></select>
+          <button id="deleteUpload" class="danger" hidden>Delete upload</button>
+        </div>
+        <div class="uploadbox" id="dropzone">
+          <label>Drop a calibrated single-band GeoTIFF here or browse files</label>
+          <input id="upload" type="file" accept=".tif,.tiff">
+        </div>
+        <p id="source" class="notice"></p>
+
+        <div class="actions">
+          <button id="raw" class="secondary">Original image</button>
+          <button id="overlay" class="secondary">RF heatmap</button>
+          <button id="fullscan">Auto-detect &amp; compare</button>
+        </div>
+
+        <div class="imagewrap">
+          <img id="preview" alt="SAR scene; click to select patch">
+          <span class="cross" id="cross" hidden></span>
+        </div>
+        <p id="point" class="muted">Click a point in the image to analyze a 256 × 256 patch.</p>
+
+        <label>Manual / override threshold <output id="thval">0.50</output></label>
+        <input id="threshold" type="range" min="0.05" max="0.95" step="0.05" value="0.5">
+        <label><input id="overrideThreshold" type="checkbox" style="width:auto"> Override saved/checkpoint threshold for automatic scans</label>
+        <label><input id="ttaToggle" type="checkbox" style="width:auto"> Enable flip test-time augmentation (TTA) for U-Net/ensemble scans</label>
+        <p id="thresholdNote" class="muted" role="status">Auto-detect uses the saved threshold unless overridden. The slider always applies to Random Forest patch analysis.</p>
+
+        <details>
+          <summary>Vessel scoring, drift backtracking &amp; AIS import</summary>
+          <p><small>Patch AIS CSV: <code>vessel_id,lat,lon,heading_deg,last_ping_before_gap,first_ping_after_gap</code>. Full-scene AIS CSV: <code>vessel_id,lat,lon,timestamp</code> (optional: <code>heading_deg</code>/<code>cog</code>, <code>sog</code>, <code>vessel_name</code>). Timestamps must include timezone.</small></p>
+          <input id="ais" type="file" accept=".csv">
+          <label>Acquisition timestamp (UTC or explicit offset — synced with Incident Register)</label>
+          <input id="time" type="text" placeholder="2020-01-01T14:00:00Z">
+          <label>Distance weight</label>
+          <input id="wd" type="range" min="0" max="1" step="0.05" value="0.4">
+          <label>Heading weight</label>
+          <input id="wb" type="range" min="0" max="1" step="0.05" value="0.3">
+          <label>AIS gap weight</label>
+          <input id="wg" type="range" min="0" max="1" step="0.05" value="0.3">
+          <div class="row2">
+            <div>
+              <label>Drift backtrack speed (knots, optional)</label>
+              <input id="driftSpeed" type="number" min="0" max="20" step="0.1" value="0">
+            </div>
+            <div>
+              <label>Drift direction toward (° clockwise from N)</label>
+              <input id="driftDir" type="number" min="0" max="359" step="1" value="0">
+            </div>
+          </div>
+        </details>
+
+        <div class="actions" id="exports">
+          <button id="analyze">Analyze selected patch (RF)</button>
+          <button id="download" class="secondary" disabled>Export result JSON</button>
+          <button id="report" class="secondary" disabled>Print report / PDF</button>
+        </div>
+        <div id="error" role="alert"></div>
+      </section>
+
+      <section class="panel" id="evaluation">
+        <details>
+          <summary>Technical model evaluation</summary>
+          <span class="sectiontag">03 / VALIDATION</span>
+          <h2>Model evaluation</h2>
+          <div id="metrics">Loading…</div>
+        </details>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel" id="tracking">
+        <span class="sectiontag">02 / INCIDENT INTELLIGENCE</span>
+        <h2>Detection result</h2>
+        <p id="resultModel" class="muted">Manual: Random Forest · Auto: Ensemble (default)</p>
+        <div class="score" id="prob">—</div>
+        <div id="meter" class="meter" hidden><i id="meterfill"></i></div>
+        <p id="status">Awaiting analysis</p>
+        <div class="grid">
+          <div class="tile"><small>Vessel review tier</small><b id="tier">—</b></div>
+          <div class="tile"><small>Vessels</small><b id="count">—</b></div>
+          <div class="tile"><small>Source</small><b id="mode">—</b></div>
+        </div>
+        <p id="geo" class="muted"></p>
+        <p id="acq" class="muted"></p>
+
+        <details open>
+          <summary>Location &amp; spatial overlay</summary>
+          <h2 class="sectionline">Geographic overview</h2>
+          <canvas id="map" width="620" height="350" aria-label="Local geographic coordinate plot"></canvas>
+          <small>Aspect-corrected coordinate plot (with Web Mercator slick overlay when georeferenced). Red: patch/centroid; teal: candidate vessels.</small>
+          <p id="maplink"></p>
+        </details>
+
+        <h2 class="sectionline">Candidate vessels</h2>
+        <p id="vesselNote" class="muted">No AIS data loaded</p>
+        <div class="tablewrap" id="vesselTable" hidden>
+          <table>
+            <thead>
+              <tr><th>Vessel</th><th>Distance</th><th>Heading</th><th>Gap</th><th>Score</th></tr>
+            </thead>
+            <tbody id="vessels"></tbody>
+          </table>
+        </div>
+        <details id="featureDetails" hidden>
+          <summary>Extracted texture features</summary>
+          <pre id="features"></pre>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" id="scenevalidation" style="margin-top:20px">
+    <span class="sectiontag">04 / FULL-SCENE ANALYSIS</span>
+    <h2>Automatic detection &amp; ground truth</h2>
+    <details>
+      <summary>Advanced detection settings</summary>
+      <label for="scanmethod">Detection model (full scene only)</label>
+      <select id="scanmethod">
+        <option value="baseline">Original Random Forest</option>
+        <option value="refined">Refined Random Forest</option>
+        <option value="unet">Original U-Net</option>
+        <option value="expanded">Expanded U-Net</option>
+        <option value="inpe">INPE pretrained (experimental)</option>
+        <option value="ensemble" selected>Validation-tuned ensemble</option>
+      </select>
+      <p class="muted">Ensemble and U-Net checkpoints use their saved validation thresholds unless the override above is selected. Manual patch analysis uses the original Random Forest.</p>
+    </details>
+    <p id="scanstatus" role="status" class="muted">Select a scene and click Auto-detect &amp; compare. No manual pixel selection needed.</p>
+    <div id="scancontent" hidden>
+      <div class="scanstats" id="scanstats"></div>
+      <h2 class="sectionline">Estimated spill footprint</h2>
+      <div class="scanstats" id="areaStats"></div>
+      <p id="areaNote" class="muted"></p>
+      <p id="maskstatus" class="notice"></p>
+      <div class="scanimages" id="scanimages"></div>
+      <p id="legend" class="muted" hidden><span style="color:#2ecc97">● Correct oil</span> &nbsp; <span style="color:#ff5d5e">● False positive</span> &nbsp; <span style="color:#ffc14b">● Missed oil</span> &nbsp; <span style="color:#aaaac4">● Unscanned</span></p>
+      <div class="scanstats" id="scanmetrics"></div>
+      <p id="metricnote" class="muted"></p>
+      <div class="actions">
+        <button class="secondary" id="exportscan">Export scene metrics JSON</button>
+        <button class="secondary" id="printscan">Print scan report / PDF</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="benchmark" style="margin-top:20px">
+    <details>
+      <summary>Technical model comparison</summary>
+      <span class="sectiontag">05 / EXPERIMENTAL BENCHMARK</span>
+      <h2>Model comparison</h2>
+      <p id="benchmarkNote" class="notice">Loading saved results…</p>
+      <h2 class="sectionline">Macro F1 · original test scenes</h2>
+      <div id="benchmarkBars"></div>
+      <div id="benchmarkTable" class="tablewrap"></div>
+      <p id="benchmarkConfig" class="muted"></p>
+      <h2 class="sectionline">Individual scene results</h2>
+      <div id="benchmarkScenes" class="tablewrap"></div>
+      <p id="nativeResult" class="notice"></p>
+    </details>
+  </section>
+
+  <section class="panel" id="incidentRegister" style="margin-top:20px">
+    <span class="sectiontag">INCIDENT OPERATIONS</span>
+    <h2>Incident register</h2>
+    <p class="muted">Save a completed positive scan as a potential incident. Records persist locally. No alerts are sent. Area-based review priority is a configurable-policy prototype (routine below 1 km², elevated 1–10 km², high from 10 km²), not ecological severity or an official standard.</p>
+    <label>Verified acquisition time (UTC or explicit offset, synced with Satellite analysis)</label>
+    <input id="incidentTime" type="text" placeholder="2019-08-16T14:00:00Z">
+    <label>Optional historical AIS CSV (vessel_id,lat,lon,timestamp)</label>
+    <input id="incidentAIS" type="file" accept=".csv">
+    <p class="muted">Screen imported observations within 50 km of the predicted (or drift-backtracked) centroid and within the previous 6 hours. Uses COG/SOG and multi-ping AIS silence when available.</p>
+    <label><input id="useArchive" type="checkbox" style="width:auto"> Search local NOAA / MarineCadastre daily AIS archive instead of CSV upload</label>
+    <p class="muted">Place daily AIS_YYYY_MM_DD.zip or .csv files in the project’s ais_archive folder. <a href="https://hub.marinecadastre.gov/pages/vesseltraffic" target="_blank" rel="noopener">Historical AIS data</a>. Verify acquisition time before screening.</p>
+    <div class="actions">
+      <button id="saveIncident">Save current scan</button>
+      <button class="secondary" id="refreshIncidents">Refresh register</button>
+    </div>
+    <p id="incidentMsg" role="status"></p>
+    <div class="tablewrap" id="incidentRows"></div>
+    <div id="incidentDetail"></div>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let scenes=[],point=null,result=null,resultGeneration=0,scanSettings=null,scanGeneration=0,scanResult=null;
+const enc=encodeURIComponent;
+const percent=x=>x==null?'N/A':(100*x).toFixed(1)+'%';
+
+async function api(url,options){
+  let r=await fetch(url,options);
+  if(!r.ok){
+    let j=await r.json().catch(()=>({}));
+    throw Error(typeof j.detail==='string'?j.detail:JSON.stringify(j.detail||r.status));
+  }
+  return r.json();
+}
+function err(e){$('error').textContent=e.message||String(e)}
+function syncTime(src,dst){dst.value=src.value}
+$('time').oninput=()=>{syncTime($('time'),$('incidentTime'));reset()};
+$('incidentTime').oninput=()=>{syncTime($('incidentTime'),$('time'))};
+
+function reset(){
+  resultGeneration++;result=null;
+  $('meter').hidden=true;$('featureDetails').hidden=true;$('vesselTable').hidden=true;
+  $('vesselNote').textContent='No AIS data loaded';
+  $('resultModel').textContent='Manual: Random Forest · Auto: '+modelName($('scanmethod').value);
+  $('meterfill').style.width='0%';
+  for(const id of ['download','report'])$(id).disabled=true;
+  for(const id of ['prob','tier','count','mode'])$(id).textContent='—';
+  $('prob').style.fontSize='';$('status').textContent='Awaiting analysis';
+  for(const id of ['geo','acq','maplink','features','vessels'])$(id).textContent='';
+  draw(null);
+}
+
+async function load(name){
+  scenes=await api('/images');
+  $('scene').replaceChildren(...scenes.map(s=>{
+    let o=document.createElement('option');
+    o.value=s.name;
+    o.textContent=s.name+(s.synthetic?' — SIMULATED':s.uploaded?' (uploaded)':'');
+    return o;
+  }));
+  $('scene').value=name||scenes.find(s=>!s.synthetic)?.name||scenes[0]?.name;
+  change();
+}
+
+function change(){
+  invalidateScan();
+  let s=scenes.find(v=>v.name===$('scene').value);
+  if(!s)return;
+  $('deleteUpload').hidden=!s.uploaded;
+  $('source').textContent=s.synthetic
+    ?'Synthetic SAR demo and fictional geography scenario — not real satellite evidence. Model may score background highly; not an accuracy test.'
+    :'Dataset or uploaded SAR image; calibration and provenance must be verified.';
+  point=null;
+  for(const id of ['time','incidentTime','ais','incidentAIS'])$(id).value='';
+  $('useArchive').checked=false;$('cross').hidden=true;
+  $('point').textContent='Select a patch at least 128 pixels from each edge.';
+  $('preview').src='/images/'+enc(s.name)+'/preview';
+  reset();
+}
+
+$('scene').onchange=change;
+$('deleteUpload').onclick=async()=>{
+  let name=$('scene').value;
+  try{await api('/images/'+enc(name),{method:'DELETE'});await load()}catch(e){err(e)}
+};
+$('threshold').oninput=()=>{invalidateScan();$('thval').textContent=Number($('threshold').value).toFixed(2);updateThresholdNote();reset()};
+for(const id of ['wd','wb','wg','ais','driftSpeed','driftDir'])$(id).onchange=reset;
+
+$('preview').onclick=e=>{
+  let s=scenes.find(v=>v.name===$('scene').value),r=e.target.getBoundingClientRect();
+  point=[Math.floor((e.clientX-r.left)/r.width*s.width),Math.floor((e.clientY-r.top)/r.height*s.height)];
+  $('cross').style.left=100*point[0]/s.width+'%';
+  $('cross').style.top=100*point[1]/s.height+'%';
+  $('cross').hidden=false;
+  $('point').textContent='Selected pixel: '+point.join(', ');
+  reset();
+};
+$('raw').onclick=()=>{$('preview').src='/images/'+enc($('scene').value)+'/preview'};
+$('overlay').onclick=async()=>{
+  let b=$('overlay');b.disabled=true;b.textContent='Computing…';
+  try{
+    let r=await fetch('/images/'+enc($('scene').value)+'/segment?threshold='+$('threshold').value);
+    if(!r.ok)throw Error('Heatmap could not be generated');
+    let u=URL.createObjectURL(await r.blob());
+    $('preview').src=u;$('preview').onload=()=>URL.revokeObjectURL(u);
+  }catch(e){err(e)}finally{b.disabled=false;b.textContent='RF heatmap'}
+};
+
+async function uploadFile(file){
+  if(!file)return;
+  try{
+    let f=new FormData();f.append('file',file);
+    let j=await api('/upload',{method:'POST',body:f});
+    await load(j.name);
+  }catch(e){err(e)}
+}
+$('upload').onchange=()=>uploadFile($('upload').files[0]);
+const dz=$('dropzone');
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag')};
+dz.ondragleave=()=>dz.classList.remove('drag');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag');uploadFile(e.dataTransfer.files[0])};
+
+document.querySelectorAll('.sidebar a').forEach(a=>a.onclick=()=>{
+  document.querySelectorAll('.sidebar a').forEach(x=>x.classList.remove('active'));
+  a.classList.add('active');
+});
+
+function csv(text){
+  let rows=[],row=[],v='',quoted=false;
+  for(let i=0;i<text.length;i++){
+    let c=text[i];
+    if(c==='"'){if(quoted&&text[i+1]==='"'){v+='"';i++}else quoted=!quoted}
+    else if(!quoted&&(c===','||c==='\n')){row.push(v.trim());v='';if(c==='\n'){rows.push(row);row=[]}}
+    else if(c!=='\r')v+=c;
+  }
+  if(v||row.length){row.push(v.trim());rows.push(row)}
+  if(quoted)throw Error('Malformed CSV');
+  rows=rows.filter(r=>r.some(Boolean));
+  if(!rows.length)throw Error('Empty CSV file');
+  let h=rows.shift().map(x=>x.replace(/^\uFEFF/,''));
+  if(!rows.length)throw Error('CSV contains headers only (no rows)');
+  return rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??null])));
+}
+
+$('analyze').onclick=async()=>{
+  if(!point)return err(Error('Select a point first'));
+  let b=$('analyze');b.disabled=true;$('error').textContent='';reset();let token=resultGeneration;
+  try{
+    let payload={
+      filename:$('scene').value,x:point[0],y:point[1],
+      threshold:+$('threshold').value,
+      weight_distance:+$('wd').value,weight_bearing:+$('wb').value,weight_gap:+$('wg').value,
+      drift_speed_kn:+$('driftSpeed').value||0,drift_dir_deg:+$('driftDir').value||0,
+      acquisition_time:$('time').value||null
+    };
+    if($('ais').files.length)payload.vessels=csv(await $('ais').files[0].text());
+    let r=await api('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(token===resultGeneration){result=r;render(r)}
+  }catch(e){if(token===resultGeneration)err(e)}finally{b.disabled=false}
+};
+
+function modelName(method){
+  return ({
+    baseline:'Original Random Forest',refined:'Refined Random Forest',
+    unet:'Original U-Net',expanded:'Expanded U-Net',
+    inpe:'INPE pretrained U-Net',ensemble:'Ensemble (U-Net + refined RF)'
+  })[method]||method||'Unknown model';
+}
+const isPatch=r=>r.analysis_type==='patch';
+function areaText(r){
+  const s=r.spatial||{};
+  return isPatch(r)?'Not estimated — patch classification only':s.area_km2==null?(s.predicted_pixels==null?'Unavailable':s.predicted_pixels.toLocaleString()+' predicted pixels'):s.area_km2.toLocaleString(undefined,{maximumSignificantDigits:5})+' km²';
+}
+function locationText(r){
+  return r.location?((r.synthetic||r.location.synthetic?'Synthetic ':'')+(isPatch(r)?'patch center: ':'predicted centroid: ')+r.location.lat.toFixed(5)+', '+r.location.lon.toFixed(5)):'Location unavailable';
+}
+function acquisitionText(r){
+  return r.acquisition_time?r.acquisition_time+' ('+(r.time_source||'user supplied; unverified')+')':r.scene_date?r.scene_date+' (filename date; exact time unknown)':'Unknown / unverified';
+}
+function aisText(r){
+  return !r.ais_source||r.ais_source==='No AIS supplied'?'No AIS data loaded':r.ais_source;
+}
+const vesselRows=r=>r.ranked_suspects?.length?r.ranked_suspects:(r.candidates||[]);
+
+function render(r){
+  const patch=isPatch(r),s=r.spatial||{},vessels=vesselRows(r),loaded=aisText(r)!=='No AIS data loaded';
+  $('resultModel').textContent=(patch?'Patch analysis':'Full-scene scan')+' · '+modelName(r.method)+' · Threshold '+Number(r.threshold).toFixed(2)+(r.synthetic?' · SIMULATED SCENE':'');
+  $('meter').hidden=!patch;$('featureDetails').hidden=!patch;
+  $('meterfill').style.width=patch?(r.oil_probability*100)+'%':'0%';
+  $('prob').style.fontSize=patch?'':'40px';
+  $('prob').textContent=patch?percent(r.oil_probability):areaText(r);
+  $('status').textContent=patch
+    ?r.status+' · RF model score (not calibrated certainty)'
+    :(s.predicted_pixels?'Potential oil footprint':'No predicted oil pixels')+' · '+(s.predicted_pixels??0).toLocaleString()+' predicted pixels · '+percent(r.positive_fraction)+' of scanned pixels (not probability)';
+  $('tier').textContent=vessels.length?(r.escalation_tier||'Not assessed'):'Not assessed';
+  $('count').textContent=loaded?vessels.length:'—';
+  $('mode').textContent=aisText(r);
+  $('geo').textContent=locationText(r);
+  $('acq').textContent='Acquisition: '+acquisitionText(r);
+  $('features').textContent=patch?JSON.stringify(r.features,null,2):'';
+  $('vesselTable').hidden=!vessels.length;
+  $('vesselNote').textContent=loaded?(vessels.length?aisText(r)+' — investigative leads only.':'No candidate vessels in loaded data.'):'No AIS data loaded';
+  $('vessels').replaceChildren(...vessels.map(v=>{
+    let tr=document.createElement('tr');
+    let label=v.vessel_id+(v.vessel_name?' · '+v.vessel_name:'');
+    let headingVal=v.bearing_score!=null?v.bearing_score.toFixed(2):(v.cog!=null?v.cog.toFixed(0)+'°':'—');
+    let gapVal=v.gap_score!=null?v.gap_score.toFixed(2)+(v.max_gap_hours>=1?` (${v.max_gap_hours}h)`:''):'—';
+    for(let x of [label,v.distance_km.toFixed(1)+' km',headingVal,gapVal,v.suspicion_score?.toFixed(3)??'—']){
+      let td=document.createElement('td');td.textContent=x;tr.append(td);
+    }
+    return tr;
+  }));
+  $('maplink').replaceChildren();
+  draw({...r,ranked_suspects:vessels});
+  if(r.location&&!r.synthetic&&!r.location.synthetic){
+    let a=document.createElement('a');
+    a.href=`https://www.openstreetmap.org/?mlat=${r.location.lat}&mlon=${r.location.lon}#map=10/${r.location.lat}/${r.location.lon}`;
+    a.textContent='Open location in OpenStreetMap';a.target='_blank';a.rel='noopener';
+    $('maplink').replaceChildren(a);
+  }
+  $('download').disabled=$('report').disabled=false;
+}
+
+function draw(r){
+  let c=$('map'),g=c.getContext('2d');
+  g.clearRect(0,0,c.width,c.height);g.fillStyle='#91a8be';g.font='13px system-ui';
+  if(!r?.location){g.fillText('No location selected',24,35);return}
+  let pts=[{...r.location,vessel_id:isPatch(r)?'Patch':'Centroid'},...(r.ranked_suspects||[])];
+  let b=r.spatial?.map?.bounds;
+  let xs=pts.map(p=>p.lon),ys=pts.map(p=>p.lat);
+  if(b){xs.push(b[0][1],b[1][1]);ys.push(b[0][0],b[1][0])}
+  let midLat=(Math.min(...ys)+Math.max(...ys))/2;
+  let cosLat=Math.max(0.2,Math.cos(midLat*Math.PI/180));
+  let spanY=Math.max(0.1,Math.max(...ys)-Math.min(...ys)+0.08);
+  let spanX=Math.max(0.1,(Math.max(...xs)-Math.min(...xs)+0.08)*cosLat);
+  let plotW=520,plotH=280;
+  let halfLat=Math.max(spanY,spanX*(plotH/plotW))/2;
+  let halfLon=(halfLat*(plotW/plotH))/cosLat;
+  let cLat=(Math.min(...ys)+Math.max(...ys))/2,cLon=(Math.min(...xs)+Math.max(...xs))/2;
+  let lo=cLon-halfLon,hi=cLon+halfLon,bot=cLat-halfLat,top=cLat+halfLat;
+
+  const paintPoints=()=>{
+    for(let i=0;i<=4;i++){
+      let x=55+i*130,y=25+i*70;
+      g.strokeStyle='#26394d';g.beginPath();g.moveTo(x,25);g.lineTo(x,305);g.moveTo(55,y);g.lineTo(575,y);g.stroke();
+      g.fillStyle='#91a8be';g.fillText((lo+(hi-lo)*i/4).toFixed(2),x-18,330);g.fillText((top-(top-bot)*i/4).toFixed(2),4,y+5);
+    }
+    pts.forEach((p,i)=>{
+      let x=55+(p.lon-lo)/(hi-lo)*520,y=25+(top-p.lat)/(top-bot)*280;
+      g.fillStyle=i?'#44d5bf':'#ff806f';
+      g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.fill();
+      g.fillText((p.vessel_id||'').slice(0,18),Math.min(x+8,490),y-8);
+    });
+  };
+  paintPoints();
+  if(r.spatial?.map?.overlay&&b){
+    let img=new Image();
+    img.onload=()=>{
+      g.clearRect(0,0,c.width,c.height);
+      let x0=55+(b[0][1]-lo)/(hi-lo)*520,x1=55+(b[1][1]-lo)/(hi-lo)*520;
+      let y0=25+(top-b[1][0])/(top-bot)*280,y1=25+(top-b[0][0])/(top-bot)*280;
+      g.drawImage(img,x0,y0,x1-x0,y1-y0);
+      paintPoints();
+    };
+    img.src=r.spatial.map.overlay;
+  }
+}
+
+$('download').onclick=()=>{
+  if(!result)return;
+  let u=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
+  let a=document.createElement('a');a.href=u;a.download='oceanguard-incident.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),1000);
+};
+$('report').onclick=()=>{if(result)printReport(result)};
+
+async function printReport(r){
+  let w=window.open('','_blank');if(!w)return err(Error('Allow popups to print'));
+  let d=w.document;d.title='OceanGuard AI — '+r.filename;
+  const add=(tag,text,parent=d.body)=>{let e=d.createElement(tag);e.textContent=text;parent.append(e);return e};
+  add('style','body{font:14px system-ui,sans-serif;color:#173345;margin:32px}h1{font-size:26px}h2{font-size:18px;margin-top:24px}table{border-collapse:collapse;width:100%}td,th{padding:8px;text-align:left;border-bottom:1px solid #dce6e9;overflow-wrap:anywhere}figure{margin:12px 0;break-inside:avoid}img{max-width:100%;max-height:340px}figcaption{font-weight:600}p{line-height:1.5}tr{break-inside:avoid}',d.head);
+  add('h1','OceanGuard AI — Analysis report');
+  add('p',r.synthetic?'SIMULATED SCENE — not real satellite evidence':'SAR imagery · potential oil signatures only');
+  const patch=isPatch(r),vessels=vesselRows(r);
+  let facts=[
+    ['Scene',r.filename],['Analysis time (UTC)',r.analyzed_at||r.created||'Not recorded'],
+    ['Acquisition date / time',acquisitionText(r)],
+    ['Analysis',patch?'Selected 256 × 256 patch':'Full-scene scan'],
+    ['Model',modelName(r.method)],
+    ['Threshold',Number(r.threshold).toFixed(2)+(r.threshold_source?' ('+r.threshold_source+')':'')],
+    ['Location',locationText(r)],
+    ['Predicted oil area',patch?areaText(r):r.spatial?.area_km2==null?'Unavailable':areaText(r)]
+  ];
+  if(patch)facts.push(['Selected pixel',r.pixel.join(', ')],['RF model score',percent(r.oil_probability)+' — '+r.status+' (uncalibrated)']);
+  else{
+    facts.push(['Predicted oil pixels',String(r.spatial?.predicted_pixels??'Unavailable')],['Predicted fraction of scanned pixels',percent(r.positive_fraction)+' (not probability)']);
+    if(r.spatial?.area_method)facts.push(['Area method',r.spatial.area_method]);
+  }
+  if(r.id)facts.push(['Incident',r.id+' · '+r.status],['Area-based review priority',r.review_priority||'Unclassified']);
+  const table=(headers,rows)=>{
+    let t=d.createElement('table');
+    for(let [i,row] of [headers,...rows].entries()){
+      let tr=d.createElement('tr');row.forEach(x=>add(i?'td':'th',String(x??'—'),tr));t.append(tr);
+    }
+    d.body.append(t);
+  };
+  table(['Field','Value'],facts);add('h2','SAR imagery');
+  let waits=[];
+  for(let [label,src] of [['Original SAR scene',r.original],['Selected patch (not a pixel mask)',r.patch_image],['Model-predicted overlay',r.prediction],['Ground truth mask',r.ground_truth],['Prediction vs ground truth',r.comparison]]){
+    if(!src)continue;
+    let f=add('figure','');add('figcaption',label,f);let im=d.createElement('img');im.alt=label;f.append(im);
+    waits.push(new Promise(resolve=>{
+      let timer=setTimeout(resolve,2500);
+      im.onload=im.onerror=()=>{clearTimeout(timer);resolve()};
+      im.src=src;if(im.complete){clearTimeout(timer);resolve()}
+    }));
+  }
+  add('h2','Vessel screening');add('p',aisText(r));
+  if(r.ais_files?.length)add('p','AIS files: '+r.ais_files.join(', '));
+  if(r.ais_missing_days?.length)add('p','Missing archive days: '+r.ais_missing_days.join(', '));
+  if(vessels.length)table(['Vessel','Distance','Score / observation'],vessels.map(v=>[v.vessel_id+(v.vessel_name?' · '+v.vessel_name:''),v.distance_km.toFixed(2)+' km',(v.suspicion_score!=null?v.suspicion_score.toFixed(3)+' · ':'')+(v.timestamp||'')]));
+  else if(aisText(r)!=='No AIS data loaded')add('p','No candidate observations.');
+  add('h2','Limitations');
+  add('p','Predictions are not confirmed oil spills. RF model scores are not calibrated certainty. Pixel fractions are not probabilities. Area is an estimated footprint where georeferencing permits; a patch classification does not estimate spill area. Vessel screening is heuristic and does not establish responsibility. Missing AIS data or no matches does not establish absence of vessels. No external alerts are sent.');
+  if(r.synthetic)add('p','Synthetic coordinates and any simulated vessels are fictional.');
+  if(r.spatial?.notice)add('p',r.spatial.notice);
+  await Promise.all(waits);if(!w.closed){w.focus();w.print()}
+}
+
+function updateThresholdNote(){
+  let method=$('scanmethod').value,override=$('overrideThreshold');
+  let tunedThr=method==='ensemble'
+    ?(scanSettings?scanSettings.ensemble_threshold:null)
+    :scanSettings?.model_thresholds?.[method];
+  let hasTuned=tunedThr!=null;
+  override.disabled=!hasTuned;
+  if(!hasTuned){
+    $('thresholdNote').textContent='Slider ('+Number($('threshold').value).toFixed(2)+') applies to '+modelName(method)+' automatic scans and RF patches.';
+    return;
+  }
+  let label=method==='ensemble'?(scanSettings?.saved?' (saved)':' (provisional default)'):' (checkpoint)';
+  $('thresholdNote').textContent=!override.checked
+    ?'Auto-detect uses '+modelName(method)+' threshold '+Number(tunedThr).toFixed(2)+label+'. Slider applies to RF patch analysis only.'
+    :'Override enabled: automatic scan uses slider '+Number($('threshold').value).toFixed(2)+'.';
+}
+
+$('scanmethod').onchange=$('overrideThreshold').onchange=()=>{invalidateScan();updateThresholdNote();reset()};
+async function loadThreshold(){try{scanSettings=await api('/scan-settings')}catch(e){}updateThresholdNote()}
+
+function invalidateScan(){
+  scanGeneration++;scanResult=null;
+  $('scancontent').hidden=true;
+  $('scanstatus').textContent='Select a scene and click Auto-detect & compare. No manual pixel selection needed.';
+}
+function tile(label,value){
+  let d=document.createElement('div');d.className='tile';
+  let l=document.createElement('small'),v=document.createElement('b');
+  l.textContent=label;v.textContent=value;d.append(l,v);return d;
+}
+
+$('fullscan').onclick=async()=>{
+  let b=$('fullscan'),token=++scanGeneration;reset();let topToken=resultGeneration;scanResult=null;
+  b.disabled=true;b.textContent='Scanning…';$('scancontent').hidden=true;
+  $('scanstatus').textContent='Scanning overlapping radar patches. Large scenes may take time.';
+  $('scenevalidation').scrollIntoView({behavior:'smooth'});
+  let acq=$('incidentTime').value||$('time').value;
+  try{
+    let r=await api('/images/'+enc($('scene').value)+'/scan?threshold='+$('threshold').value+'&method='+$('scanmethod').value+'&tuned='+!$('overrideThreshold').checked+'&tta='+$('ttaToggle').checked+(acq?'&acquisition_time='+enc(acq):''));
+    if(token!==scanGeneration)return;
+    scanResult=r;if(topToken===resultGeneration){result=r;render(r)}
+    $('scanstatus').textContent=r.filename+' · '+modelName(r.method)+' · Threshold '+r.threshold.toFixed(2)+(r.synthetic?' · SIMULATED':'');
+    $('scanstats').replaceChildren(tile('Valid patches',r.patches+' / '+r.total_patches),tile('Scene coverage',percent(r.coverage)),tile('Predicted oil pixels / scanned',percent(r.positive_fraction)),tile('Scan stride',r.stride+' px'));
+    $('maskstatus').textContent=r.mask_status;
+    let images=$('scanimages');images.replaceChildren();
+    for(let [label,src] of [['Original SAR',r.original],['Predicted oil overlay',r.prediction],['Ground truth mask',r.ground_truth],['Prediction vs ground truth',r.comparison]]){
+      if(!src)continue;
+      let f=document.createElement('figure'),im=document.createElement('img'),cap=document.createElement('figcaption');
+      im.src=src;im.alt=label;cap.textContent=label;f.append(im,cap);images.append(f);
+    }
+    $('legend').hidden=!r.metrics;$('scanmetrics').replaceChildren();
+    if(r.metrics){
+      for(let [k,l] of [['accuracy','Accuracy'],['precision','Precision'],['recall','Recall'],['f1','F1 score'],['iou','IoU']])$('scanmetrics').append(tile(l,percent(r.metrics[k])));
+      for(let k of ['tp','fp','fn','tn'])$('scanmetrics').append(tile(k.toUpperCase()+' pixels',r.metrics[k].toLocaleString()));
+    }
+    $('metricnote').textContent=r.metrics?'Pixel-level agreement on scanned pixels only. These scenes may overlap training data; not independent validation. Patch-based predictions are not confirmed spills.':'No ground truth metrics available for this scene.';
+    $('scancontent').hidden=false;renderSpatial(r);
+  }catch(e){if(token===scanGeneration)$('scanstatus').textContent=e.message}finally{b.disabled=false;b.textContent='Auto-detect & compare'}
+};
+
+$('printscan').onclick=()=>{if(scanResult)printReport(scanResult)};
+$('exportscan').onclick=()=>{
+  if(!scanResult)return;
+  let {original,prediction,ground_truth,comparison,...data}=scanResult;
+  if(data.spatial?.map)data.spatial={...data.spatial,map:{bounds:data.spatial.map.bounds}};
+  let u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  let a=document.createElement('a');a.href=u;a.download='oceanguard-scene-metrics.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),1000);
+};
+
+async function init(){
+  try{
+    await load();await api('/health');$('health').textContent='Local model online';
+    let m=await api('/metrics');let div=$('metrics');div.textContent=m.note||m.status;
+    if(m.report){
+      let t=document.createElement('table');
+      for(let row of [['Class','Precision','Recall','F1','Support'],...['0','1'].map(k=>[k==='0'?'No oil':'Oil',...['precision','recall','f1-score'].map(x=>m.report[k][x].toFixed(3)),m.report[k].support])]){
+        let tr=document.createElement('tr');row.forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.append(td)});t.append(tr);
+      }
+      div.append(t);
+      let p=document.createElement('p');p.textContent='Confusion matrix (actual rows, predicted columns; no oil, oil): '+JSON.stringify(m.confusion_matrix);div.append(p);
+    }
+  }catch(e){err(e);$('health').textContent='Check server'}
+}
+init();loadThreshold();
+
+function renderSpatial(r){
+  const s=r.spatial||{};
+  $('areaStats').replaceChildren(
+    tile('Estimated oil area',s.area_km2==null?'Unavailable':s.area_km2.toLocaleString(undefined,{maximumSignificantDigits:5})+' km²'),
+    tile('Scanned area',s.scanned_km2==null?'Unavailable':s.scanned_km2.toLocaleString(undefined,{maximumSignificantDigits:5})+' km²'),
+    tile('Predicted oil pixels',s.predicted_pixels?.toLocaleString()??'—')
+  );
+  $('areaNote').textContent=[s.synthetic?'Synthetic estimate, not a real spill.':'Model-predicted footprint, not confirmed pollution.',s.area_method,s.notice].filter(Boolean).join(' ');
+}
+
+const modelLabels={baseline:'Original RF',refined:'Refined RF',original:'Original U-Net',expanded:'Expanded U-Net',inpe_direct:'INPE direct',ensemble:'Ensemble'};
+function metricsTable(rows,keys){
+  let t=document.createElement('table');
+  for(const row of [keys,...rows]){
+    let tr=document.createElement('tr');
+    for(const val of row){let cell=document.createElement(row===keys?'th':'td');cell.textContent=val;tr.append(cell)}
+    t.append(tr);
+  }
+  return t;
+}
+
+async function renderBenchmark(){
+  try{
+    const r=await api('/model-comparison');
+    if(!r.macro){$('benchmarkNote').textContent=r.status;return}
+    let keys=Object.keys(modelLabels).filter(k=>r.macro[k]),ms=['accuracy','precision','recall','f1','iou'],fmt=x=>x==null?'N/A':(100*x).toFixed(2)+'%';
+    $('benchmarkNote').textContent='Original test scenes: '+r.test.join(', ')+'. '+r.note;
+    $('benchmarkTable').replaceChildren(metricsTable(keys.map(k=>[modelLabels[k],...ms.map(m=>fmt(r.macro[k][m]))]),['Model','Accuracy','Precision','Recall','F1','IoU']));
+    $('benchmarkBars').replaceChildren();
+    for(const k of [...keys].sort((a,b)=>r.macro[b].f1-r.macro[a].f1)){
+      let line=document.createElement('div');line.className='benchrow';
+      let label=document.createElement('span');label.textContent=modelLabels[k];
+      let track=document.createElement('div');track.className='benchtrack';
+      let bar=document.createElement('i');bar.style.width=(100*r.macro[k].f1)+'%';track.append(bar);
+      let val=document.createElement('strong');val.textContent=fmt(r.macro[k].f1);
+      line.append(label,track,val);$('benchmarkBars').append(line);
+    }
+    $('benchmarkScenes').replaceChildren(metricsTable(r.rows.map(row=>[row.scene,...keys.map(k=>fmt(row[k]?.f1))]),['Scene F1',...keys.map(k=>modelLabels[k])]));
+    $('benchmarkConfig').textContent='Validation macro F1: '+fmt(r.validation_macro_f1)+' · weights (original U-Net / expanded U-Net / refined RF): '+r.settings.weights.join(' / ')+' · threshold '+r.settings.threshold+' · minimum region '+r.settings.min_area+' px';
+    if(r.inpe_native)$('nativeResult').textContent='Separate INPE test tiles (not directly comparable): F1 '+fmt(r.inpe_native.f1)+' · IoU '+fmt(r.inpe_native.iou)+' · precision '+fmt(r.inpe_native.precision)+' · recall '+fmt(r.inpe_native.recall);
+  }catch(e){$('benchmarkNote').textContent='Benchmark unavailable: '+e.message}
+}
+renderBenchmark();
+
+function reportDownload(r){
+  let u=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));
+  let a=document.createElement('a');a.href=u;a.download=r.id+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+function printIncident(r){return printReport(r)}
+
+async function openIncident(id){
+  try{
+    let r=await api('/incidents/'+enc(id));
+    let d=$('incidentDetail');d.replaceChildren();
+    let h=document.createElement('h2');h.textContent=r.id+' · '+r.status;d.append(h);
+    let p=document.createElement('p');
+    p.textContent=aisText(r)+(r.synthetic?' · SIMULATED':'')+' · Review priority: '+(r.review_priority||'Unclassified')+' · Vessel tier: '+(r.escalation_tier||'NOT ASSESSED')+(r.ais_missing_days?.length?' · Missing archive days: '+r.ais_missing_days.join(', '):'');
+    d.append(p);
+    if(r.prediction){
+      let image=document.createElement('img');image.src=r.prediction;image.alt='Saved predicted spill overlay';
+      image.style.maxWidth='100%';image.style.maxHeight='300px';d.append(image);
+    }
+    if(r.candidates?.length){
+      d.append(metricsTable(
+        r.candidates.map(c=>[
+          c.vessel_id+(c.vessel_name?' · '+c.vessel_name:''),
+          c.distance_km.toFixed(2)+' km',
+          c.hours_before.toFixed(2)+' h',
+          c.bearing_score!=null?c.bearing_score.toFixed(2):(c.cog!=null?c.cog.toFixed(0)+'°':'—'),
+          c.gap_score!=null?c.gap_score.toFixed(2)+(c.max_gap_hours>=1?` (${c.max_gap_hours}h)`:''):'—',
+          c.suspicion_score!=null?c.suspicion_score.toFixed(3):'—',
+          c.timestamp
+        ]),
+        ['Candidate','Distance','Before acq.','Heading','Gap','Score','Timestamp']
+      ));
+    }
+    let select=document.createElement('select');
+    for(let status of ['Needs review','Reviewed','Dismissed']){let opt=document.createElement('option');opt.value=opt.textContent=status;select.append(opt)}
+    select.value=r.status;
+    select.onchange=async()=>{
+      try{await api('/incidents/'+enc(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:select.value})});await refreshIncidents();await openIncident(id)}
+      catch(e){$('incidentMsg').textContent=e.message}
+    };
+    d.append(select);
+    let act=document.createElement('div');act.className='actions';
+    for(let [label,cls,fn] of [['Download evidence JSON','secondary',()=>reportDownload(r)],['Print incident report','secondary',()=>printIncident(r)],['Delete incident','danger',async()=>{await api('/incidents/'+enc(id),{method:'DELETE'});d.replaceChildren();$('incidentMsg').textContent='Deleted '+id;await refreshIncidents()}]]){
+      let b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;act.append(b);
+    }
+    d.append(act);
+  }catch(e){$('incidentMsg').textContent=e.message}
+}
+
+async function refreshIncidents(){
+  try{
+    let rows=await api('/incidents'),d=$('incidentRows');d.replaceChildren();
+    if(!rows.length){d.textContent='No saved incidents yet.';return}
+    let t=metricsTable(
+      rows.map(r=>[r.id,r.filename+(r.synthetic?' (SIMULATED)':''),r.spatial?.area_km2==null?'Unavailable':r.spatial.area_km2.toFixed(3)+' km²',r.status,r.review_priority||'Unclassified',r.candidates?.length??0]),
+      ['Incident','Scene','Predicted area','Review','Priority','Candidates']
+    );
+    Array.from(t.rows).slice(1).forEach((tr,i)=>{
+      let b=document.createElement('button');b.className='secondary';b.textContent='Open';b.onclick=()=>openIncident(rows[i].id);
+      tr.insertCell().append(b);
+    });
+    d.append(t);
+  }catch(e){$('incidentMsg').textContent=e.message}
+}
+
+$('saveIncident').onclick=async()=>{
+  let b=$('saveIncident');if(!scanResult?.scan_id){$('incidentMsg').textContent='Complete a new automatic scan first.';return}
+  b.disabled=true;let token=scanResult.scan_id;
+  try{
+    let records=$('incidentAIS').files.length?csv(await $('incidentAIS').files[0].text()):[];
+    let acq=$('incidentTime').value||$('time').value||null;
+    let r=await api('/incidents',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        scan_id:token,acquisition_time:acq,records,use_archive:$('useArchive').checked,
+        weight_distance:+$('wd').value,weight_bearing:+$('wb').value,weight_gap:+$('wg').value,
+        drift_speed_kn:+$('driftSpeed').value||0,drift_dir_deg:+$('driftDir').value||0
+      })
+    });
+    $('incidentMsg').textContent='Saved '+r.id;
+    if(scanResult?.scan_id===token){
+      let updated={...scanResult,...r,analysis_type:'scene'};
+      if(result===scanResult){result=updated;render(result)}
+      scanResult=updated;
+    }
+    await refreshIncidents();await openIncident(r.id);
+  }catch(e){$('incidentMsg').textContent=e.message}finally{b.disabled=false}
+};
+$('refreshIncidents').onclick=refreshIncidents;refreshIncidents();
+</script>
+</body>
+</html>

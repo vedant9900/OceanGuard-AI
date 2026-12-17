@@ -1,0 +1,24 @@
+# Core pipeline dependencies for oil_spill_pipeline.py
+# Supported Python: 3.11-3.13 (tested install on 3.11; 3.14 has no
+# scikit-learn 1.6.1 wheel; numpy 2.4 / pandas 3.0 need >= 3.11).
+# scikit-learn is pinned to the version oil_spill_detector.pkl was actually
+# trained with (confirmed via unpickling warning: "Trying to unpickle
+# estimator StandardScaler from version 1.6.1"). Do not bump this without
+# retraining/re-pickling the model.
+scikit-learn==1.6.1
+
+numpy==2.4.6
+pandas==3.0.5
+scipy==1.17.1
+joblib==1.5.3
+tifffile==2026.3.3
+rasterio==1.4.4
+Pillow==12.2.0
+
+pyproj==3.7.2
+scikit-image==0.26.0
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+python-multipart>=0.0.20,<1
+torch>=2.5
+httpx2>=2.18

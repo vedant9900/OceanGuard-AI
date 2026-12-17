@@ -1,0 +1,45 @@
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_api (test_ais_archive.ArchiveTests.test_api) ... ok
+test_archive (test_ais_archive.ArchiveTests.test_archive) ... ok
+test_priority (test_ais_archive.ArchiveTests.test_priority) ... ok
+test_detection (test_app.Smoke.test_detection) ... /workspace/scratch/6fae660a3ca7/project/oil_spill_pipeline.py:188: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  utm_x, utm_y = transform * (x, y)
+ok
+test_health (test_app.Smoke.test_health) ... ok
+test_home (test_app.Smoke.test_home) ... ok
+test_images (test_app.Smoke.test_images) ... ok
+test_invalid (test_app.Smoke.test_invalid) ... ok
+test_metrics (test_app.Smoke.test_metrics) ... ok
+test_missing (test_app.Smoke.test_missing) ... ok
+test_no_fake_real_ais (test_app.Smoke.test_no_fake_real_ais) ... /workspace/scratch/6fae660a3ca7/project/oil_spill_pipeline.py:188: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  utm_x, utm_y = transform * (x, y)
+ok
+test_preview (test_app.Smoke.test_preview) ... ok
+test_segment (test_app.Smoke.test_segment) ... ok
+test_empty (test_geospatial.GeographyTests.test_empty) ... ok
+test_geographic (test_geospatial.GeographyTests.test_geographic) ... ok
+test_no_crs (test_geospatial.GeographyTests.test_no_crs) ... ok
+test_projected (test_geospatial.GeographyTests.test_projected) ... ok
+test_synthetic (test_geospatial.GeographyTests.test_synthetic) ... ok
+test_endpoints (test_scene_scan.SceneScan.test_endpoints) ... /workspace/scratch/6fae660a3ca7/project/incidents.py:36: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  xx,yy=src.transform*(x+.5,y+.5); lon,lat=transform(src.crs,'EPSG:4326',[xx],[yy]); lat,lon=lat[0],lon[0]
+/workspace/scratch/6fae660a3ca7/project/incidents.py:36: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  xx,yy=src.transform*(x+.5,y+.5); lon,lat=transform(src.crs,'EPSG:4326',[xx],[yy]); lat,lon=lat[0],lon[0]
+/workspace/scratch/6fae660a3ca7/project/incidents.py:36: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  xx,yy=src.transform*(x+.5,y+.5); lon,lat=transform(src.crs,'EPSG:4326',[xx],[yy]); lat,lon=lat[0],lon[0]
+ok
+test_ensemble_saved_and_override (test_scene_scan.SceneScan.test_ensemble_saved_and_override) ... ok
+test_metrics (test_scene_scan.SceneScan.test_metrics) ... ok
+test_real_patch_no_simulated_ships_and_verified_time (test_scene_scan.SceneScan.test_real_patch_no_simulated_ships_and_verified_time) ... /workspace/scratch/6fae660a3ca7/project/oil_spill_pipeline.py:188: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  utm_x, utm_y = transform * (x, y)
+/workspace/scratch/6fae660a3ca7/project/oil_spill_pipeline.py:188: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  utm_x, utm_y = transform * (x, y)
+/workspace/scratch/6fae660a3ca7/project/oil_spill_pipeline.py:188: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  utm_x, utm_y = transform * (x, y)
+ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 4.989s
+
+OK

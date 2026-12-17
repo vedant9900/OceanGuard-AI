@@ -1,0 +1,21 @@
+# Large datasets and runtime files not tracked in git
+Radar_data.rar
+train/
+INPE_dataset/
+INPE_dataset_full/
+uploads/
+incidents.sqlite3
+incidents.sqlite3-shm
+incidents.sqlite3-wal
+
+# Python
+__pycache__/
+*.pyc
+
+# Mac/temp media copies
+.DS_Store
+*.m4v
+
+# Virtual environments
+venv/
+.venv/
